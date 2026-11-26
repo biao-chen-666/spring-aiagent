@@ -1,0 +1,21 @@
+spring:
+  config:
+    activate:
+      on-profile: mcp-client
+
+server:
+  port: 8080
+
+# 学习环境：打印 MCP Client 发往 Server 的 JSON-RPC 消息。
+# 可以直接观察 initialize、tools/list、tools/call 等远程请求。
+logging:
+  level:
+    org.springframework.ai.mcp: DEBUG
+    io.modelcontextprotocol.client: DEBUG
+
+pos-agent:
+  mcp-client:
+    enabled: true
+    server-host: localhost
+    server-port: 8081
+    endpoint: /mcp

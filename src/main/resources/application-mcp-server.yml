@@ -1,0 +1,24 @@
+spring:
+  config:
+    activate:
+      on-profile: mcp-server
+  ai:
+    mcp:
+      client:
+        enabled: false
+      server:
+        enabled: true
+        name: order-mcp-server
+        version: 1.0.0
+        type: SYNC
+        protocol: STREAMABLE
+        tool-callback-converter: true
+        streamable-http:
+          mcp-endpoint: /mcp
+
+server:
+  port: 8081
+
+pos-agent:
+  mcp-client:
+    enabled: false

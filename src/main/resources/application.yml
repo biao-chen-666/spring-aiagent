@@ -1,0 +1,58 @@
+server:
+  # 当前 Agent 应用端口；MCP Server 使用另一个端口，两个应用可同时启动。
+  port: 8080
+
+spring:
+  application:
+    name: pos-order-agent
+  ai:
+    model:
+      chat: openai
+      embedding: none
+      image: none
+      audio:
+        speech: none
+        transcription: none
+      rerank: none
+      video: none
+    openai:
+      base-url: https://api.deepseek.com
+      api-key: ${DEEPSEEK_API_KEY}
+      chat:
+        options:
+          model: deepseek-flash
+    mcp:
+      client:
+        # 没有可用的 MCP Server 时保持关闭，避免应用启动阶段连接失败。
+        enabled: ${pos-agent.mcp-client.enabled}
+        name: pos-order-agent
+        version: 1.0.0
+        initialized: true
+        request-timeout: 10s
+        type: SYNC
+        toolcallback:
+          enabled: true
+        streamable-http:
+          connections:
+            order-tools:
+              url: http://${pos-agent.mcp-client.server-host}:${pos-agent.mcp-client.server-port}
+              endpoint: ${pos-agent.mcp-client.endpoint}
+      # 默认既不连接也不发布 MCP Tool，由 mcp-client / mcp-server Profile 决定角色。
+      server:
+        enabled: false
+
+logging:
+  level:
+    org.springframework.ai: INFO
+    com.menusifu.agent.springaial.agent.OrderAgentService: INFO
+    com.menusifu.agent.springaial.web.ToolDecisionController: INFO
+
+pos-agent:
+  mcp-client:
+    enabled: false
+    server-host: localhost
+    server-port: 8081
+    endpoint: /mcp
+  # 第一阶段开发用固定身份。生产环境必须替换为来自认证系统的可信租户上下文。
+  security:
+    fixed-merchant-id: 10001
